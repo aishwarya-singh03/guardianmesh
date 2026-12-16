@@ -1,0 +1,23 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Models and data (add deliberately, never by accident)
+*.pkl
+data/raw/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
