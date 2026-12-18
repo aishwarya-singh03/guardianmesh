@@ -1,19 +1,21 @@
-# Secrets
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# Secrets (keep .env.example tracked)
 .env
 .env.*
 !.env.example
 *.pem
 *.key
+.streamlit/secrets.toml
 
-# Python
-__pycache__/
-*.py[cod]
-.venv/
-venv/
-.pytest_cache/
-.ipynb_checkpoints/
-
-# Models and data (add deliberately, never by accident)
+# Generated models and raw data (add deliberately, never by accident)
+models/*.joblib
 *.pkl
 data/raw/
 

@@ -1,6 +1,6 @@
 import pytest
 
-from guardianmesh import FEATURE_NAMES, extract_features
+from src.features import FEATURE_NAMES, extract_features
 
 
 def test_feature_order_and_count():
