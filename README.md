@@ -27,11 +27,13 @@ GuardianMesh/
 ├── models/                 # generated model is ignored by Git
 ├── src/
 │   ├── __init__.py
+│   ├── cli.py
 │   ├── detector.py
 │   ├── features.py
 │   └── train_model.py
 ├── tests/
 │   ├── conftest.py
+│   ├── test_cli.py
 │   ├── test_detector.py
 │   └── test_features.py
 ├── CHANGELOG.md
@@ -64,6 +66,16 @@ Python 3.10+ is recommended.
 # 4. Launch the dashboard
  streamlit run app/streamlit_app.py
 ```
+
+## Command-line use
+
+```bash
+python -m src.cli url "http://secure-login-account-verify.xyz/signin"
+python -m src.cli --json url "https://www.python.org" --features
+echo "Urgent action required. Verify your account." | python -m src.cli email -
+```
+
+Add `--fail-on-flag` to exit with status 1 when the input is flagged, which is handy in scripts. The `risk_score` is a heuristic rule-count score, not a probability.
 
 ## Optional model-training demo
 
