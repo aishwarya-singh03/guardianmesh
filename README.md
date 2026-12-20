@@ -75,6 +75,14 @@ python -m src.cli --json url "https://www.python.org" --features
 echo "Urgent action required. Verify your account." | python -m src.cli email -
 ```
 
+To scan a whole list (one URL per line, `#` for comments), use `batch`:
+
+```bash
+python -m src.cli batch urls.txt          # score, verdict and URL per line
+python -m src.cli batch urls.txt --csv    # CSV with the signals column
+python -m src.cli --json batch urls.txt   # JSON array
+```
+
 Add `--fail-on-flag` to exit with status 1 when the input is flagged, which is handy in scripts. The `risk_score` is a heuristic rule-count score, not a probability.
 
 ## Optional model-training demo
