@@ -29,12 +29,14 @@ GuardianMesh/
 │   ├── __init__.py
 │   ├── cli.py
 │   ├── detector.py
+│   ├── evaluate.py
 │   ├── features.py
 │   └── train_model.py
 ├── tests/
 │   ├── conftest.py
 │   ├── test_cli.py
 │   ├── test_detector.py
+│   ├── test_evaluate.py
 │   └── test_features.py
 ├── CHANGELOG.md
 ├── CONTRIBUTING.md
@@ -84,6 +86,15 @@ python -m src.cli --json batch urls.txt   # JSON array
 ```
 
 Add `--fail-on-flag` to exit with status 1 when the input is flagged, which is handy in scripts. The `risk_score` is a heuristic rule-count score, not a probability.
+
+## Evaluating the detector
+
+```bash
+python -m src.evaluate                          # bundled 12-row demo file
+python -m src.evaluate --csv my_urls.csv --json # your own labelled data (url,label; 1 = phishing)
+```
+
+Prints the confusion matrix, accuracy, precision, recall, F1 and every misclassified URL. The bundled file is tiny and only proves the pipeline runs, so its numbers are not evidence of real-world performance. Evaluate on properly licensed, representative data before drawing any conclusion.
 
 ## Optional model-training demo
 
