@@ -34,6 +34,7 @@ GuardianMesh/
 │   └── train_model.py
 ├── tests/
 │   ├── conftest.py
+│   ├── test_app.py
 │   ├── test_cli.py
 │   ├── test_detector.py
 │   ├── test_evaluate.py

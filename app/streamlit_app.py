@@ -31,7 +31,7 @@ left, right = st.columns([1, 1])
 with left:
     st.subheader("🔗 URL scanner")
     url = st.text_input("Enter a URL", placeholder="https://example.com/login")
-    if st.button("Scan URL", type="primary", use_container_width=True):
+    if st.button("Scan URL", type="primary", width="stretch"):
         if url.strip():
             result = scan_url(url.strip())
             record(result, "URL", url.strip())
@@ -41,7 +41,7 @@ with left:
 with right:
     st.subheader("✉️ Email scanner")
     email_text = st.text_area("Paste email content", height=125, placeholder="Dear customer, verify your account...")
-    if st.button("Scan email", use_container_width=True):
+    if st.button("Scan email", width="stretch"):
         if email_text.strip():
             result = scan_email(email_text.strip())
             record(result, "Email", email_text.strip())
@@ -55,7 +55,7 @@ if "last_result" in st.session_state:
     st.subheader("Latest scan")
     c1, c2, c3 = st.columns(3)
     c1.metric("Verdict", r["verdict"])
-    c2.metric("Risk score", f"{r['risk_score']:.0f}%")
+    c2.metric("Risk score", f"{r['risk_score']:.0f} / 100", help="Heuristic rule-count score, not a probability or model confidence.")
     c3.metric("Signals found", len(r["reasons"]))
     if r["verdict"] == "Potential phishing":
         st.warning("Suspicious indicators detected. Do not open links or share credentials until independently verified.")
@@ -77,7 +77,7 @@ else:
     a.metric("Total scans", len(history))
     b.metric("Flagged", flagged)
     c.metric("Flag rate", f"{flagged / len(history) * 100:.1f}%")
-    st.dataframe(history, use_container_width=True, hide_index=True)
+    st.dataframe(history, width="stretch", hide_index=True)
     st.download_button("Download scan history (CSV)", history.to_csv(index=False).encode("utf-8"), "guardianmesh_history.csv", "text/csv")
     if st.button("Clear session history"):
         st.session_state.history = []
