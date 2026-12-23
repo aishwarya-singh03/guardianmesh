@@ -95,6 +95,12 @@ python -m src.evaluate                          # bundled 12-row demo file
 python -m src.evaluate --csv my_urls.csv --json # your own labelled data (url,label; 1 = phishing)
 ```
 
+For a real labelled dataset (for example a Kaggle CSV you downloaded yourself, kept under `data/raw/`, which is git-ignored), name its columns and say which raw label means phishing. Check the dataset's documentation for that, since some files use 0 for phishing:
+
+```bash
+python -m src.evaluate --csv data/raw/dataset.csv --url-col URL --label-col label --phishing-label 0
+```
+
 Prints the confusion matrix, accuracy, precision, recall, F1 and every misclassified URL. The bundled file is tiny and only proves the pipeline runs, so its numbers are not evidence of real-world performance. Evaluate on properly licensed, representative data before drawing any conclusion.
 
 ## Optional model-training demo

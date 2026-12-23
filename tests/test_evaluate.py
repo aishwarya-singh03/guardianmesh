@@ -36,7 +36,7 @@ def test_small_sample_warning_in_report():
 def test_load_rows_rejects_bad_input(tmp_path):
     bad_header = tmp_path / "a.csv"
     bad_header.write_text("link,tag\nx,1\n")
-    with pytest.raises(ValueError, match="'url' and 'label'"):
+    with pytest.raises(ValueError, match="'url' and 'label' columns"):
         load_rows(bad_header)
     bad_label = tmp_path / "b.csv"
     bad_label.write_text("url,label\nhttp://x.com,yes\n")
@@ -51,3 +51,33 @@ def test_main_json_and_errors(tmp_path, capsys):
     assert json.loads(capsys.readouterr().out)["accuracy"] == 1.0
     assert main(["--csv", str(tmp_path / "missing.csv")]) == 2
     assert "error" in capsys.readouterr().err
+
+
+def test_custom_columns_and_inverted_label(tmp_path):
+    f = tmp_path / "big.csv"
+    # dataset style: 'URL' / 'Label' columns, 0 = phishing, with a UTF-8 BOM
+    f.write_text(f"URL,Label\n{PHISHY},0\n{CLEAN},1\n", encoding="utf-8-sig")
+    rows = load_rows(f, url_col="url", label_col="label", phishing_label="0")
+    assert rows == [(PHISHY, 1), (CLEAN, 0)]
+    assert evaluate(rows)["accuracy"] == 1.0
+
+
+def test_missing_column_error_lists_found_columns(tmp_path):
+    f = tmp_path / "x.csv"
+    f.write_text("link,tag\nx,1\n")
+    with pytest.raises(ValueError, match="found: link, tag"):
+        load_rows(f)
+
+
+def test_phishing_label_must_be_binary(tmp_path):
+    f = tmp_path / "y.csv"
+    f.write_text(f"url,label\n{CLEAN},0\n")
+    with pytest.raises(ValueError, match="phishing_label"):
+        load_rows(f, phishing_label="2")
+
+
+def test_cli_flags_for_custom_dataset(tmp_path, capsys):
+    f = tmp_path / "z.csv"
+    f.write_text(f"URL,Label\n{PHISHY},0\n{CLEAN},1\n")
+    assert main(["--csv", str(f), "--url-col", "URL", "--label-col", "Label", "--phishing-label", "0", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out)["confusion"] == {"tp": 1, "fp": 0, "tn": 1, "fn": 0}

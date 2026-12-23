@@ -4,6 +4,7 @@ Label 1 = phishing, 0 = legitimate. Defaults to the bundled demo file.
 
     python -m src.evaluate
     python -m src.evaluate --csv my_labelled_urls.csv --json
+    python -m src.evaluate --csv data/raw/big.csv --url-col URL --label-col label --phishing-label 0
 
 The bundled demo file has only 12 rows, so its numbers only show that the
 pipeline works. They are NOT evidence of real-world performance. Use properly
@@ -24,20 +25,42 @@ DEFAULT_CSV = ROOT / "data" / "demo_urls.csv"
 FLAGGED = "Potential phishing"
 
 
-def load_rows(path: Path) -> list[tuple[str, int]]:
-    """Read (url, label) pairs; raises ValueError on a bad header or label."""
-    with open(path, newline="", encoding="utf-8") as fh:
+def _find_column(fieldnames: list[str], wanted: str) -> str | None:
+    """Case-insensitive column lookup so 'URL' and 'url' both work."""
+    for name in fieldnames:
+        if name.strip().lower() == wanted.strip().lower():
+            return name
+    return None
+
+
+def load_rows(
+    path: Path,
+    url_col: str = "url",
+    label_col: str = "label",
+    phishing_label: str = "1",
+) -> list[tuple[str, int]]:
+    """Read (url, label) pairs where label 1 means phishing.
+
+    ``phishing_label`` says which raw value marks phishing in the file, so a
+    dataset that uses 0 for phishing can be loaded without editing it.
+    Raises ValueError on a missing column, a label other than 0/1, or no rows.
+    """
+    if phishing_label not in {"0", "1"}:
+        raise ValueError("phishing_label must be '0' or '1'")
+    with open(path, newline="", encoding="utf-8-sig") as fh:
         reader = csv.DictReader(fh)
-        if not reader.fieldnames or not {"url", "label"} <= set(reader.fieldnames):
-            raise ValueError("CSV must have 'url' and 'label' columns")
+        names = reader.fieldnames or []
+        url_name, label_name = _find_column(names, url_col), _find_column(names, label_col)
+        if url_name is None or label_name is None:
+            raise ValueError(f"CSV must have '{url_col}' and '{label_col}' columns (found: {', '.join(names) or 'none'})")
         rows = []
         for i, row in enumerate(reader, start=2):
-            url, label = (row["url"] or "").strip(), (row["label"] or "").strip()
+            url, raw = (row[url_name] or "").strip(), (row[label_name] or "").strip()
             if not url:
                 continue
-            if label not in {"0", "1"}:
-                raise ValueError(f"line {i}: label must be 0 or 1, got {label!r}")
-            rows.append((url, int(label)))
+            if raw not in {"0", "1"}:
+                raise ValueError(f"line {i}: label must be 0 or 1, got {raw!r}")
+            rows.append((url, 1 if raw == phishing_label else 0))
     if not rows:
         raise ValueError("CSV has no labelled rows")
     return rows
@@ -101,10 +124,18 @@ def format_report(result: dict, source: str) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="evaluate", description=__doc__.split("\n")[0])
     parser.add_argument("--csv", type=Path, default=DEFAULT_CSV, help="labelled CSV (url,label)")
+    parser.add_argument("--url-col", default="url", help="name of the URL column (default: url)")
+    parser.add_argument("--label-col", default="label", help="name of the label column (default: label)")
+    parser.add_argument(
+        "--phishing-label",
+        choices=["0", "1"],
+        default="1",
+        help="raw label value that means phishing (default: 1); check your dataset's documentation",
+    )
     parser.add_argument("--json", action="store_true", help="print the result as JSON")
     args = parser.parse_args(argv)
     try:
-        result = evaluate(load_rows(args.csv))
+        result = evaluate(load_rows(args.csv, args.url_col, args.label_col, args.phishing_label))
     except (OSError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2

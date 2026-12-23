@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- `src.evaluate` accepts real datasets: `--url-col`, `--label-col` and `--phishing-label` (case-insensitive columns, UTF-8 BOM, clearer errors), plus 4 tests.
 - Smoke tests for the Streamlit dashboard (`tests/test_app.py`, 4 tests, skipped when Streamlit is not installed). The app was launched and checked end to end.
 - Evaluation script (`python -m src.evaluate`): confusion matrix, precision, recall, F1 and misclassified URLs for the heuristic detector on any labelled CSV, plus 6 tests.
 - `batch` command (`python -m src.cli batch urls.txt`): scan a list of URLs with text, `--csv` or `--json` output, plus 4 tests.
