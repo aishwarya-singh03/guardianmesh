@@ -21,6 +21,7 @@ GuardianMesh/
 ├── app/
 │   └── streamlit_app.py
 ├── data/
+│   ├── demo_emails.csv
 │   └── demo_urls.csv
 ├── docs/
 │   └── DATASET_GUIDE.md
@@ -102,6 +103,8 @@ python -m src.evaluate --csv data/raw/dataset.csv --url-col URL --label-col labe
 ```
 
 Prints the confusion matrix, accuracy, precision, recall, F1 and every misclassified URL. The bundled file is tiny and only proves the pipeline runs, so its numbers are not evidence of real-world performance. Evaluate on properly licensed, representative data before drawing any conclusion.
+
+**Demo data:** `data/demo_urls.csv` (12 rows) and `data/demo_emails.csv` (26 synthetic email texts) are illustrative samples written for testing. They are not the original PhishStorm dataset and say nothing about real-world accuracy.
 
 ## Optional model-training demo
 
