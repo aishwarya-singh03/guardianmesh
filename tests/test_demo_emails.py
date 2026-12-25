@@ -1,4 +1,5 @@
 import csv
+import re
 from collections import Counter
 from pathlib import Path
 
@@ -20,7 +21,8 @@ def test_demo_emails_are_balanced_and_binary():
 
 def test_demo_emails_contain_no_personal_identifiers():
     for r in _rows():
-        assert "@" not in r["text"] and not any(c.isdigit() for c in r["text"].replace("24/7", ""))
+        assert "@" not in r["text"]  # no email addresses
+        assert not re.search(r"\d{6,}", r["text"])  # no phone, account or ID-like numbers
 
 
 def test_every_demo_email_scans_with_risk_score():

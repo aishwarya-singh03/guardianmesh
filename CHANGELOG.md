@@ -3,7 +3,7 @@
 ## Unreleased
 
 ### Added
-- `data/demo_emails.csv`: 26 synthetic, identifier-free email samples (13 legitimate, 13 phishing) for tests and demos, plus 3 tests.
+- `data/demo_emails.csv`: 26 synthetic, identifier-free email samples (13 legitimate, 13 phishing) for tests and demos, plus 3 tests (identifier check looks for addresses and 6+ digit numbers).
 - `src.evaluate` accepts real datasets: `--url-col`, `--label-col` and `--phishing-label` (case-insensitive columns, UTF-8 BOM, clearer errors), plus 4 tests.
 - Smoke tests for the Streamlit dashboard (`tests/test_app.py`, 4 tests, skipped when Streamlit is not installed). The app was launched and checked end to end.
 - Evaluation script (`python -m src.evaluate`): confusion matrix, precision, recall, F1 and misclassified URLs for the heuristic detector on any labelled CSV, plus 6 tests.
