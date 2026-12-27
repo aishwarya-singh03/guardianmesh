@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- `src/train_model.py` is now importable and testable: `--kind url|email`, `--data`, `--text-col`, `--label-col`, `--out-dir`; stratified split, held-out precision/recall/F1, input validation, plus 8 tests. Email training added.
 - `data/demo_emails.csv`: 26 synthetic, identifier-free email samples (13 legitimate, 13 phishing) for tests and demos, plus 3 tests (identifier check looks for addresses and 6+ digit numbers).
 - `src.evaluate` accepts real datasets: `--url-col`, `--label-col` and `--phishing-label` (case-insensitive columns, UTF-8 BOM, clearer errors), plus 4 tests.
 - Smoke tests for the Streamlit dashboard (`tests/test_app.py`, 4 tests, skipped when Streamlit is not installed). The app was launched and checked end to end.
