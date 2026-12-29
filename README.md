@@ -4,6 +4,8 @@ GuardianMesh is an educational Python + Streamlit prototype for screening suspic
 
 > **Important:** This repository is a clean, runnable reconstruction based on the project description available to the author. It is not a recovered copy of the original 2024 source code. The bundled URL examples are illustrative demo data, not the original `phishstorm_dataset.csv`; the included detector uses transparent heuristics by default. Do not describe its demo scores as validated model accuracy or production security confidence.
 
+> **Status: v1.0.0, feature-complete for its scope.** See [docs/REPORT.md](docs/REPORT.md) for the full project report. Real-data metrics on the Kaggle dataset have not been produced yet, so this project makes no claim about real-world accuracy.
+
 ## Features
 
 - URL screening for HTTP-only links, IP-based hosts, link shorteners, suspicious TLDs, long URLs, and credential-related keywords.

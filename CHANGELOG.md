@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.0.0 - 2026-12-29
+
+First complete release. Adds `docs/REPORT.md`, the final project report.
 
 ### Added
 - Support for the Kaggle Malicious URLs dataset (`url`, `type` columns): new shared loader `src/data.py` with a `malicious-urls` preset, `--positive` / `--negative` label mapping, case-insensitive labels, duplicate and conflicting-label removal, and load statistics. Used by both `src.evaluate` and `src/train_model.py`.
