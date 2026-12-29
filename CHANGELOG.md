@@ -5,6 +5,7 @@
 First complete release. Adds `docs/REPORT.md`, the final project report.
 
 ### Added
+- Dashboard screenshots (`docs/images/`) and a step-by-step setup guide for macOS, Linux and Windows with troubleshooting; fixed the placeholder clone URL and folder name in the README. The setup was verified from a fresh clone.
 - Support for the Kaggle Malicious URLs dataset (`url`, `type` columns): new shared loader `src/data.py` with a `malicious-urls` preset, `--positive` / `--negative` label mapping, case-insensitive labels, duplicate and conflicting-label removal, and load statistics. Used by both `src.evaluate` and `src/train_model.py`.
 - `src/train_model.py`: `--model logreg` (light model for large data), `--max-rows` (stratified subsample), `--dataset`, `--positive`, `--negative`.
 - 15 new tests (66 total).

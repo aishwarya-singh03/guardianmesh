@@ -16,6 +16,22 @@ GuardianMesh is an educational Python + Streamlit prototype for screening suspic
 - Optional scikit-learn URL model training pipeline using a tiny illustrative dataset.
 - Unit tests for the baseline detector.
 
+## Screenshots
+
+**Dashboard**
+
+![GuardianMesh dashboard home with the URL and email scanners](docs/images/01-dashboard-home.png)
+
+**A flagged URL, with the signals behind the verdict**
+
+![A phishing-looking URL scanned: verdict Potential phishing, risk score 90 out of 100, five signals listed](docs/images/02-url-scan-flagged.png)
+
+**An email scan and the session history**
+
+![An urgent email scanned, with three scans listed in the threat history table](docs/images/03-email-scan-and-history.png)
+
+_The risk score is a heuristic rule-count score out of 100, not a probability. Screenshots were taken from the running app on demo inputs._
+
 ## Project structure
 
 ```text
@@ -26,7 +42,9 @@ GuardianMesh/
 │   ├── demo_emails.csv
 │   └── demo_urls.csv
 ├── docs/
-│   └── DATASET_GUIDE.md
+│   ├── DATASET_GUIDE.md
+│   ├── REPORT.md
+│   └── images/             # dashboard screenshots
 ├── models/                 # generated model is ignored by Git
 ├── src/
 │   ├── __init__.py
@@ -55,26 +73,64 @@ GuardianMesh/
 
 ## Run locally
 
-Python 3.10+ is recommended.
+**You need:** Python 3.10 or newer (tested on 3.13) and git. Everything runs offline on your own computer, and no URL is ever opened or fetched.
+
+**1. Get the code**
 
 ```bash
-# 1. Clone the repository and enter the folder
- git clone <YOUR_GITHUB_REPOSITORY_URL>
- cd GuardianMesh
-
-# 2. Create and activate a virtual environment
- python -m venv .venv
- # macOS/Linux:
- source .venv/bin/activate
- # Windows PowerShell:
- # .venv\Scripts\Activate.ps1
-
-# 3. Install dependencies
- pip install -r requirements.txt
-
-# 4. Launch the dashboard
- streamlit run app/streamlit_app.py
+git clone https://github.com/aishwarya-singh03/guardianmesh.git
+cd guardianmesh
 ```
+
+**2. Create a virtual environment and install the dependencies**
+
+macOS / Linux:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+Windows (PowerShell):
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
+**3. Launch the dashboard**
+
+```bash
+streamlit run app/streamlit_app.py
+```
+
+Your browser opens at <http://localhost:8501>. If it does not, paste that address into the browser yourself. On the very first run Streamlit may ask for an email address: just press Enter to skip it. Stop the app with `Ctrl+C`.
+
+**4. Try it**
+
+- URL scanner: `http://secure-login-account-verify.xyz/signin` should show **Potential phishing**; `https://www.python.org` should show **No strong indicators**.
+- Email scanner: `Urgent action required. Verify your account immediately and click here to reset your password.` should be flagged with two signals.
+
+Never type a real password or private message into any demo tool.
+
+**5. Check that everything works (optional)**
+
+```bash
+pytest -q
+```
+
+You should see all tests pass (the 4 dashboard tests are skipped automatically if Streamlit is not installed).
+
+**Troubleshooting**
+
+| Problem | Fix |
+|---|---|
+| `streamlit: command not found` | Activate the virtual environment first (step 2), then run `pip install -r requirements.txt` again. |
+| `No module named src` when running the CLI | Run commands from the project folder, for example `python -m src.cli url "https://example.com"`. |
+| Port 8501 is busy | `streamlit run app/streamlit_app.py --server.port 8502` |
+| Old Python version errors | Use Python 3.10 or newer (`python --version`). |
 
 ## Command-line use
 
