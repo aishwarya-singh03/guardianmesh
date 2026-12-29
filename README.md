@@ -64,6 +64,7 @@ GuardianMesh/
 │   ├── test_evaluate.py
 │   └── test_features.py
 ├── CHANGELOG.md
+├── LICENSE
 ├── CONTRIBUTING.md
 ├── .env.example
 ├── .gitignore
@@ -226,4 +227,4 @@ See [`docs/DATASET_GUIDE.md`](docs/DATASET_GUIDE.md). Use a dataset you are perm
 
 ## License
 
-Add a licence only after deciding how you want others to reuse the project. No third-party dataset is bundled here.
+Released under the [MIT License](LICENSE). No third-party dataset is bundled here; datasets you download (for example from Kaggle) keep their own licences.
