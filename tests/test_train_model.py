@@ -36,11 +36,11 @@ def test_rejects_single_class_missing_column_and_bad_labels(tmp_path):
     one.write_text("url,label\na.com,0\nb.com,0\n")
     with pytest.raises(ValueError, match="both classes"):
         load_dataset(one, "url")
-    with pytest.raises(ValueError, match="missing column"):
+    with pytest.raises(ValueError, match="CSV must have"):
         load_dataset(one, "text")
     bad = tmp_path / "bad.csv"
     bad.write_text("url,label\na.com,yes\nb.com,no\n")
-    with pytest.raises(ValueError, match="0 or 1"):
+    with pytest.raises(ValueError, match="label must be one of"):
         load_dataset(bad, "url")
 
 
@@ -54,3 +54,34 @@ def test_cli_prints_metrics_and_small_data_warning(tmp_path, capsys):
 def test_cli_error_exit_code(tmp_path, capsys):
     assert main(["--data", str(tmp_path / "nope.csv"), "--out-dir", str(tmp_path)]) == 2
     assert "error" in capsys.readouterr().err
+
+
+def _kaggle_style(path, n=20):
+    lines = ["url,type"]
+    for i in range(n):
+        lines += [f"https://www.site{i}.com/page,benign", f"http://secure-login-verify-{i}.xyz/confirm,phishing",
+                  f"http://dl{i}.example/a.exe,malware"]
+    path.write_text("\n".join(lines) + "\n")
+
+
+@pytest.mark.parametrize("model", ["rf", "logreg"])
+def test_kaggle_preset_trains_with_both_models_and_skips_malware(tmp_path, model):
+    f = tmp_path / "malicious_phish.csv"
+    _kaggle_style(f)
+    out = tmp_path / "m"
+    assert main(["--dataset", "malicious-urls", "--data", str(f), "--model", model, "--out-dir", str(out)]) == 0
+    assert (out / "url_model.joblib").exists()
+
+
+def test_max_rows_subsamples_and_reports_data_stats(tmp_path):
+    f = tmp_path / "malicious_phish.csv"
+    _kaggle_style(f, n=50)
+    result = train(f, "url", tmp_path / "m.joblib", "type", model="logreg", max_rows=40,
+                   positive=("phishing",), negative=("benign",), strict=False)
+    assert result["train_rows"] + result["test_rows"] == 40
+    assert result["data"]["skipped_other_labels"] == 50 and result["data"]["kept"] == 100
+
+
+def test_dataset_preset_requires_data_path(capsys):
+    assert main(["--dataset", "malicious-urls"]) == 2
+    assert "--dataset needs --data" in capsys.readouterr().err

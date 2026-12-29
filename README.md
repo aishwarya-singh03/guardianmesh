@@ -29,6 +29,7 @@ GuardianMesh/
 ├── src/
 │   ├── __init__.py
 │   ├── cli.py
+│   ├── data.py
 │   ├── detector.py
 │   ├── evaluate.py
 │   ├── features.py
@@ -37,6 +38,7 @@ GuardianMesh/
 │   ├── conftest.py
 │   ├── test_app.py
 │   ├── test_cli.py
+│   ├── test_data.py
 │   ├── test_demo_emails.py
 │   ├── test_detector.py
 │   ├── test_evaluate.py
@@ -106,6 +108,31 @@ python -m src.evaluate --csv data/raw/dataset.csv --url-col URL --label-col labe
 Prints the confusion matrix, accuracy, precision, recall, F1 and every misclassified URL. The bundled file is tiny and only proves the pipeline runs, so its numbers are not evidence of real-world performance. Evaluate on properly licensed, representative data before drawing any conclusion.
 
 **Demo data:** `data/demo_urls.csv` (12 rows) and `data/demo_emails.csv` (26 synthetic email texts) are illustrative samples written for testing. They are not the original PhishStorm dataset and say nothing about real-world accuracy.
+
+## Using the Kaggle Malicious URLs dataset
+
+[Malicious URLs dataset](https://www.kaggle.com/datasets/sid321axn/malicious-urls-dataset) by Manu Siddhartha (CC0, public domain): one file, `malicious_phish.csv`, 651,191 URLs in two columns, `url` and `type` (benign 428,103 · defacement 96,457 · phishing 94,111 · malware 32,520). The dataset page says it merges several public sources, including ISCX-URL-2016, PhishTank and PhishStorm.
+
+Download it yourself (the raw CSV is not stored in this repo) and keep it under `data/raw/`, which is git-ignored:
+
+```python
+import kagglehub
+path = kagglehub.dataset_download("sid321axn/malicious-urls-dataset")
+print(path)  # copy malicious_phish.csv from here to data/raw/
+```
+
+```bash
+# heuristic detector on the real data (phishing = 1, benign = 0; defacement and malware rows are skipped)
+python -m src.evaluate --dataset malicious-urls --csv data/raw/malicious_phish.csv
+
+# treat every malicious type as positive instead
+python -m src.evaluate --dataset malicious-urls --csv data/raw/malicious_phish.csv --positive phishing,malware,defacement
+
+# train a light model on a stratified 100k sample, with a held-out test split
+python src/train_model.py --dataset malicious-urls --data data/raw/malicious_phish.csv --model logreg --max-rows 100000
+```
+
+The loader reports how many rows it kept, skipped, de-duplicated and dropped for conflicting labels. Read those numbers before trusting a result. Because the data is merged from different sources, formatting can differ between classes (for example whether a URL has a scheme), so a model can learn those source artifacts instead of phishing behaviour. Treat any score as specific to this dataset, report precision, recall and F1 rather than accuracy alone, and do not describe it as real-world performance. No metrics from this dataset are published in this README until they have been produced from the real file.
 
 ## Optional model-training demo
 

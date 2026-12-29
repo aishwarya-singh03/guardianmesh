@@ -24,3 +24,22 @@ def test_result_exposes_risk_score_not_confidence():
         assert "confidence" not in result
         assert 0 <= result["risk_score"] <= 98
         assert result["method"] == "heuristic"
+
+
+def test_scheme_less_url_is_not_flagged_for_missing_https():
+    result = scan_url("www.python.org/downloads")
+    assert result["verdict"] == "No strong indicators"
+    assert "The URL does not use HTTPS" not in result["reasons"]
+
+
+def test_scheme_less_phishing_url_is_still_flagged_by_other_signals():
+    result = scan_url("secure-login-account-verify.xyz/signin")
+    assert result["verdict"] == "Potential phishing"
+    assert "The domain uses a TLD commonly seen in suspicious links" in result["reasons"]
+    assert "The URL does not use HTTPS" not in result["reasons"]
+
+
+def test_explicit_http_still_reports_the_https_rules():
+    result = scan_url("http://secure-login-account-verify.xyz/signin")
+    assert "The URL does not use HTTPS" in result["reasons"]
+    assert "A credential-related page is served over unencrypted HTTP" in result["reasons"]

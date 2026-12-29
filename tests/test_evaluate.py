@@ -40,7 +40,7 @@ def test_load_rows_rejects_bad_input(tmp_path):
         load_rows(bad_header)
     bad_label = tmp_path / "b.csv"
     bad_label.write_text("url,label\nhttp://x.com,yes\n")
-    with pytest.raises(ValueError, match="label must be 0 or 1"):
+    with pytest.raises(ValueError, match="label must be one of 0, 1"):
         load_rows(bad_label)
 
 
@@ -81,3 +81,16 @@ def test_cli_flags_for_custom_dataset(tmp_path, capsys):
     f.write_text(f"URL,Label\n{PHISHY},0\n{CLEAN},1\n")
     assert main(["--csv", str(f), "--url-col", "URL", "--label-col", "Label", "--phishing-label", "0", "--json"]) == 0
     assert json.loads(capsys.readouterr().out)["confusion"] == {"tp": 1, "fp": 0, "tn": 1, "fn": 0}
+
+
+def test_cli_kaggle_preset_end_to_end(tmp_path, capsys):
+    f = tmp_path / "malicious_phish.csv"
+    f.write_text(f"url,type\n{PHISHY},phishing\n{CLEAN},benign\nhttp://x.example/a.exe,malware\n{CLEAN},benign\n")
+    assert main(["--csv", str(f), "--dataset", "malicious-urls", "--json"]) == 0
+    out = json.loads(capsys.readouterr().out)
+    assert out["samples"] == 2 and out["data"]["skipped_other_labels"] == 1 and out["data"]["duplicates_removed"] == 1
+
+
+def test_cli_preset_requires_csv(capsys):
+    assert main(["--dataset", "malicious-urls"]) == 2
+    assert "--dataset needs --csv" in capsys.readouterr().err

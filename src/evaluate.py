@@ -18,19 +18,12 @@ import json
 import sys
 from pathlib import Path
 
+from .data import PRESETS, load_labelled, resolve_options
 from .detector import scan_url
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CSV = ROOT / "data" / "demo_urls.csv"
 FLAGGED = "Potential phishing"
-
-
-def _find_column(fieldnames: list[str], wanted: str) -> str | None:
-    """Case-insensitive column lookup so 'URL' and 'url' both work."""
-    for name in fieldnames:
-        if name.strip().lower() == wanted.strip().lower():
-            return name
-    return None
 
 
 def load_rows(
@@ -39,31 +32,15 @@ def load_rows(
     label_col: str = "label",
     phishing_label: str = "1",
 ) -> list[tuple[str, int]]:
-    """Read (url, label) pairs where label 1 means phishing.
+    """Read (url, label) pairs from a 0/1 label file, where label 1 means phishing.
 
     ``phishing_label`` says which raw value marks phishing in the file, so a
     dataset that uses 0 for phishing can be loaded without editing it.
-    Raises ValueError on a missing column, a label other than 0/1, or no rows.
     """
     if phishing_label not in {"0", "1"}:
         raise ValueError("phishing_label must be '0' or '1'")
-    with open(path, newline="", encoding="utf-8-sig") as fh:
-        reader = csv.DictReader(fh)
-        names = reader.fieldnames or []
-        url_name, label_name = _find_column(names, url_col), _find_column(names, label_col)
-        if url_name is None or label_name is None:
-            raise ValueError(f"CSV must have '{url_col}' and '{label_col}' columns (found: {', '.join(names) or 'none'})")
-        rows = []
-        for i, row in enumerate(reader, start=2):
-            url, raw = (row[url_name] or "").strip(), (row[label_name] or "").strip()
-            if not url:
-                continue
-            if raw not in {"0", "1"}:
-                raise ValueError(f"line {i}: label must be 0 or 1, got {raw!r}")
-            rows.append((url, 1 if raw == phishing_label else 0))
-    if not rows:
-        raise ValueError("CSV has no labelled rows")
-    return rows
+    opts = resolve_options(None, url_col, label_col, None, None, phishing_label=phishing_label)
+    return load_labelled(path, **opts)[0]
 
 
 def _ratio(num: int, den: int) -> float:
@@ -113,6 +90,13 @@ def format_report(result: dict, source: str) -> str:
         lines.extend(
             f"  - {e['url']} (label {e['label']}, predicted {e['predicted']})" for e in result["errors"]
         )
+    if "data" in result:
+        d = result["data"]
+        lines.append(
+            f"  data: kept {d['kept']:,} of {d['rows_read']:,} rows "
+            f"(other labels skipped {d['skipped_other_labels']:,}, duplicates removed {d['duplicates_removed']:,}, "
+            f"conflicting removed {d['conflicting_removed']:,})"
+        )
     if result["samples"] < 200:
         lines.append(
             f"Note: only {result['samples']} rows. These numbers show the pipeline works; "
@@ -124,18 +108,33 @@ def format_report(result: dict, source: str) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="evaluate", description=__doc__.split("\n")[0])
     parser.add_argument("--csv", type=Path, default=DEFAULT_CSV, help="labelled CSV (url,label)")
-    parser.add_argument("--url-col", default="url", help="name of the URL column (default: url)")
-    parser.add_argument("--label-col", default="label", help="name of the label column (default: label)")
+    parser.add_argument("--url-col", help="name of the URL column (default: url)")
+    parser.add_argument("--label-col", help="name of the label column (default: label)")
     parser.add_argument(
         "--phishing-label",
         choices=["0", "1"],
         default="1",
-        help="raw label value that means phishing (default: 1); check your dataset's documentation",
+        help="for 0/1 files: raw label value that means phishing (default: 1); check your dataset's documentation",
     )
+    parser.add_argument(
+        "--dataset",
+        choices=sorted(PRESETS),
+        help="preset for a known Kaggle dataset (columns and labels); needs --csv",
+    )
+    parser.add_argument("--positive", help="comma-separated label values that mean phishing, e.g. phishing,malware")
+    parser.add_argument("--negative", help="comma-separated label values that mean legitimate, e.g. benign")
     parser.add_argument("--json", action="store_true", help="print the result as JSON")
     args = parser.parse_args(argv)
     try:
-        result = evaluate(load_rows(args.csv, args.url_col, args.label_col, args.phishing_label))
+        if args.dataset and args.csv == DEFAULT_CSV:
+            raise ValueError("--dataset needs --csv pointing at the downloaded file")
+        opts = resolve_options(
+            args.dataset, args.url_col, args.label_col, args.positive, args.negative,
+            phishing_label=args.phishing_label,
+        )
+        rows, stats = load_labelled(args.csv, **opts)
+        result = evaluate(rows)
+        result["data"] = stats.as_dict()
     except (OSError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2

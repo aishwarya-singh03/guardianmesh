@@ -3,6 +3,9 @@
 ## Unreleased
 
 ### Added
+- Support for the Kaggle Malicious URLs dataset (`url`, `type` columns): new shared loader `src/data.py` with a `malicious-urls` preset, `--positive` / `--negative` label mapping, case-insensitive labels, duplicate and conflicting-label removal, and load statistics. Used by both `src.evaluate` and `src/train_model.py`.
+- `src/train_model.py`: `--model logreg` (light model for large data), `--max-rows` (stratified subsample), `--dataset`, `--positive`, `--negative`.
+- 15 new tests (66 total).
 - `src/train_model.py` is now importable and testable: `--kind url|email`, `--data`, `--text-col`, `--label-col`, `--out-dir`; stratified split, held-out precision/recall/F1, input validation, plus 8 tests. Email training added.
 - `data/demo_emails.csv`: 26 synthetic, identifier-free email samples (13 legitimate, 13 phishing) for tests and demos, plus 3 tests (identifier check looks for addresses and 6+ digit numbers).
 - `src.evaluate` accepts real datasets: `--url-col`, `--label-col` and `--phishing-label` (case-insensitive columns, UTF-8 BOM, clearer errors), plus 4 tests.
@@ -12,6 +15,9 @@
 - Command-line interface (`src/cli.py`): scan a URL or email text from the terminal, with `--json`, `--features` and `--fail-on-flag`, plus 7 tests.
 - Streamlit dashboard (`app/streamlit_app.py`), heuristic URL and email detector (`src/detector.py`), optional demo training script, demo data and dataset guide. Demo data is illustrative, not the original PhishStorm dataset.
 - Lexical URL feature extractor (`src/features.py`) with 26 features, plus 13 unit tests.
+
+### Fixed
+- URL detector no longer reports "does not use HTTPS" (or the HTTP credential-page rule) for URLs given without a scheme, because the protocol is unknown. Rules apply only to an explicit `http://` or other scheme.
 
 ### Changed
 - Dashboard shows the risk score as `N / 100` instead of a percentage, since it is a heuristic score and not a probability.

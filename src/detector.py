@@ -20,9 +20,12 @@ EMAIL_PHRASES = (
 )
 
 
+_SCHEME = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*://")
+
+
 def _normalise_url(value: str) -> str:
     value = value.strip()
-    if not re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*://", value):
+    if not _SCHEME.match(value):
         value = "http://" + value
     return value
 
@@ -30,12 +33,15 @@ def _normalise_url(value: str) -> str:
 def scan_url(value: str) -> dict:
     """Return a heuristic risk score and human-readable indicators for a URL."""
     raw = value.strip()
+    # Many datasets list URLs without a scheme. Then the protocol is unknown, so
+    # the HTTP/HTTPS rules below apply only when the scheme was written out.
+    has_scheme = bool(_SCHEME.match(raw))
     parsed = urlparse(_normalise_url(raw))
     host = (parsed.hostname or "").lower()
     reasons: list[str] = []
     if not host:
         reasons.append("The URL could not be parsed as a valid hostname")
-    if parsed.scheme.lower() != "https":
+    if has_scheme and parsed.scheme.lower() != "https":
         reasons.append("The URL does not use HTTPS")
     if "@" in parsed.netloc:
         reasons.append("An @ symbol appears in the network location")
@@ -51,7 +57,7 @@ def scan_url(value: str) -> dict:
         reasons.append("The URL is unusually long")
     if sum(1 for kw in URL_KEYWORDS if kw in raw.lower()) >= 2:
         reasons.append("The URL contains multiple account or credential-related keywords")
-    if parsed.scheme.lower() == "http" and any(k in raw.lower() for k in ("login", "password", "bank", "account")):
+    if has_scheme and parsed.scheme.lower() == "http" and any(k in raw.lower() for k in ("login", "password", "bank", "account")):
         reasons.append("A credential-related page is served over unencrypted HTTP")
     # Simple explainable score; deliberately labelled as a heuristic risk score.
     score = min(98, len(reasons) * 18)
