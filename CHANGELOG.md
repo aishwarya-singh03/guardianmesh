@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased - 2026-12-30
+
+### Added
+- GitHub Actions workflow (`.github/workflows/tests.yml`) that runs the test suite on every push and pull request, on Python 3.10 and 3.12.
+
 ## 1.0.0 - 2026-12-29
 
 First complete release. Adds `docs/REPORT.md`, the final project report.
